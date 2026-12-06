@@ -23,7 +23,7 @@ Object.assign(window.STORY.labels, {
   ],
 
   revisit_1: [
-    { set: { has_diary: false, has_smallmirror: false, has_plate: false, rewound: false, retreated: false, sober: false, tender: false, know_meta: false, rewinds: 3 } },
+    { set: { has_diary: false, has_smallmirror: false, has_plate: false, midnight_memory: false, rewound: false, retreated: false, sober: false, tender: false, know_meta: false, rewinds: 3 } },
     { say: 'narr', text: '你重新推开古董店的门。烛火一颤，仿佛有人在里面轻轻吸了口气。' },
     { goto: 'act1' }
   ],
@@ -32,7 +32,7 @@ Object.assign(window.STORY.labels, {
     { goto: 'h_intro' }
   ],
   revisit_3: [
-    { set: { g_view1: false, g_view2: false, g_view3: false, g_rewound: false, g_sober: false, g_seen_self: false, rewinds: 3 } },
+    { set: { g_view1: false, g_view2: false, g_view3: false, g_day_done: false, g_day_farewell: false, g_day_promise: false, g_rewound: false, g_sober: false, g_seen_self: false, rewinds: 3 } },
     { goto: 'g_intro' }
   ],
 
@@ -42,6 +42,14 @@ Object.assign(window.STORY.labels, {
     { say: 'yinjing', text: '又来看我了？……别误会，我没有在等。只是镜子里，除了等你，也没别的事可做。' },
     { say: 'yinjing', text: '医院那一夜，若有人问你疼不疼——别回答得太老实。回廊里，实话最贵，也最容易要命。' },
     { say: 'yinjing', text: '去吧。记得回来。……最后那句，不是店主的台词，是我的。' },
+    { say: 'narr', text: '你正要收起碎片，他忽然隔着镜面抬了抬手，示意你别动。' },
+    { say: 'yinjing', text: '等等。你脸侧沾了一点灰。' },
+    { say: 'you', text: '哪里？' },
+    { say: 'narr', text: '他的指尖没有碰你，只轻轻擦过镜面。镜中你的轮廓随之清晰，像有人替你拂去一层浮尘。' },
+    { say: 'yinjing', text: '好了。只是擦镜子，别误会。……不过，你本人比镜子里耐看一点。' },
+    { say: 'narr', text: '他说得随意，目光却仍停留在镜中的你身上，没有借这句话讨一个回答。' },
+    { say: 'yinjing', text: '若真有一天出去，别总从别人的镜子里找自己。你也该好好看看自己。' },
+    { say: 'narr', text: '碎片暗下去前，你看见他先移开了眼，把那一瞬近似告白的沉默，妥帖地留成了沉默。' },
     { goto: 'hub' }
   ],
   talk_ah: [
@@ -51,6 +59,14 @@ Object.assign(window.STORY.labels, {
     { say: 'narr', text: '胸口随即传来一阵细微的灼意——他又在说反话。你没有拆穿，只是把他的手指一根根收拢握紧。' },
     { say: 'ahai', text: '……这样，比较不疼。' },
     { say: 'ahai', text: '画廊那个人，别看他画画的样子，看他画框的背面。温柔的人藏东西，都藏在最温柔的地方。' },
+    { say: 'narr', text: '话说完了，你们却都没有松手。回廊阴冷，他掌心那一点温度便显得过分清楚。' },
+    { say: 'ahai', text: '手这么冷，也不说。' },
+    { say: 'you', text: '你不也一样，疼了从来不说？' },
+    { say: 'ahai', text: '……那今天，我们都说一次实话。' },
+    { say: 'narr', text: '他低头看着你们交握的手，拇指在你手背上极轻地停了一下，又克制地收住。' },
+    { say: 'ahai', text: '我怕你哪天不回来。不是怕没人分火。只是怕等不到你。' },
+    { say: 'narr', text: '说完，他先松开手，像给自己留好了退路，却把掌心朝上，仍停在你一伸手就能碰到的位置。' },
+    { say: 'ahai', text: '实话只说一次。……别记太久。' },
     { goto: 'hub' }
   ],
   talk_ym: [
@@ -59,6 +75,14 @@ Object.assign(window.STORY.labels, {
     { say: 'yanmo', text: '喜欢吗？我现在只画"明天"了。画死者画得太久，差点忘了活人是什么颜色。' },
     { say: 'yanmo', text: '最后一扇门后，别听它说话。它最擅长的，是把你想要的东西，说成你应得的东西。' },
     { say: 'yanmo', text: '如果回来，告诉我一声。我把这幅画补完——画上再加一个人。' },
+    { say: 'narr', text: '他洗净一支最细的笔，递到你面前，自己退开半步，把门边的一小块空白让给你。' },
+    { say: 'yanmo', text: '这里，留给你。只添一笔也可以。我不想连你的明天都替你画好。' },
+    { say: 'you', text: '你握着笔，在门框上补了一道有些歪的高光。' },
+    { say: 'yanmo', text: '别擦。这一笔最像活人。完美的线会停住，歪一点，反而像还要往前。' },
+    { say: 'narr', text: '他没有修改你的笔迹，只在旁边添了一盏很小的灯，灯光恰好接住那道歪斜的亮线。' },
+    { say: 'yanmo', text: '以后回来，先认这盏灯。就算我不在，它也会替我把门留着。' },
+    { say: 'you', text: '如果我没回来呢？' },
+    { say: 'yanmo', text: '那我就等画干。等是画家的功课；把人留下，不是。' },
     { goto: 'hub' }
   ],
 
@@ -273,6 +297,56 @@ Object.assign(window.STORY.labels, {
     { say: 'ahai', text: '听着，系统让你替我办出院，是个局。清道夫不能没有——替我出院的人，要留下来接班。' },
     { say: 'you', text: '（果然。它给的任务，从来都不是救赎，是交接。和镜子一模一样。）' },
     { say: 'ahai', text: '所以，趁还能走，你自己走。别回头。' },
+    { goto: 'h_after_rounds' }
+  ],
+
+  /* ---------------- 查房后的走廊：识别系统剪辑（新增） ---------------- */
+  h_after_rounds: [
+    { chapter: '清醒之后', title: '查房后的走廊' },
+    { bg: 'hospital' },
+    { say: 'narr', text: '你把病房门推开。查房后的走廊空得反常，阿骸仍坐在束带床沿，声音却顺着共感跟到了你身旁。' },
+    { say: 'ahai', text: '别急着相信你刚才看见的真相。它让你清醒，也可能只是想让你按另一种方式继续演。' },
+    { say: 'narr', text: '他用缠着绷带的指尖敲了敲床栏。两下。走廊尽头，那盏接触不良的灯也跟着闪了两下。' },
+    { say: 'ahai', text: '系统剪辑，不是把假的塞进真的里。那样太容易被发现。' },
+    { say: 'ahai', text: '它剪掉一秒，再让你的眼睛替它补完因果。别找画面的裂缝，它补得比谁都好。' },
+    { say: 'you', text: '那要找什么？' },
+    { say: 'ahai', text: '找顺序。找身体先知道、画面后来才知道的那半拍。' },
+    { say: 'system', text: '【查房记录：413 床病人自愿配合治疗。无人抗拒。】' },
+    { say: 'narr', text: '广播响起之前，你胸口的灼痛忽然缩紧；半拍之后，「无人抗拒」四个字才贴着耳膜落下。' },
+    { say: 'you', text: '疼先来，系统的解释后到。……刚才被剪掉的，是有人说过「不愿意」？' },
+    { say: 'ahai', text: '对。声音能重配，画面能倒放。可共感里的抗拒，总比它的台词早一步。' },
+    { say: 'narr', text: '他解开袖口最外圈的一截绷带。旧烧伤没有流血，只随着广播的音节，一明一暗地发烫。' },
+    { say: 'ahai', text: '共感不是把疼寄给你，也不是让你替我受罚。' },
+    { say: 'ahai', text: '它只是把我没能说出口的「不愿意」，送到一个还愿意听的人那里。' },
+    { say: 'narr', text: '走廊灯光又闪。护士的残影从远处掠过，那句「你疼吗」被剪成三个不连贯的音节。' },
+    { choice: [
+      { text: '「接缝在顺序里：共感先抗拒，系统后配音。」', goto: 'h_edit_seen' },
+      { text: '「接缝在灯光里：灯每闪一次，就丢了一段记忆。」', goto: 'h_edit_missed' }
+    ] }
+  ],
+
+  h_edit_seen: [
+    { say: 'you', text: '护士的问话可以重录，灯也可以配合它闪。只有你先于广播传来的疼，无法倒着发生。' },
+    { say: 'ahai', text: '对。以后别先问哪一幕像假的。先问，哪一份感受来得比解释更早。' },
+    { goto: 'h_after_rounds_end' }
+  ],
+
+  h_edit_missed: [
+    { say: 'narr', text: '阿骸摇头，没有责怪。他只把床栏再敲一下；你的胸口先一热，灯光随后才闪。' },
+    { say: 'ahai', text: '灯闪是它故意给你看的提示。真正的缝在这里——共感先发生，系统的解释慢了半拍。' },
+    { goto: 'h_after_rounds_end' }
+  ],
+
+  h_after_rounds_end: [
+    { say: 'narr', text: '鞋跟的残影被墙面吞了回去。你第一次觉得，死亡回放不只是寻找答案，也是在辨认谁有权讲述你的死亡。' },
+    { say: 'ahai', text: '下一场演出，它也许会剪掉你的拒绝，只留下你点头的那一秒。' },
+    { say: 'you', text: '那我怎么知道，哪一个决定才是我的？' },
+    { say: 'ahai', text: '先问自己，疼从哪来。别急着给它一个像样的理由。理由最容易被剪辑，感受不会。' },
+    { say: 'narr', text: '胸口的灼痛从尖锐变得平稳，像有人把手覆在火上，不再命令它熄灭，只陪它慢慢降温。' },
+    { say: 'ahai', text: '如果有一天，我又只说「不疼」——' },
+    { say: 'you', text: '我会先听你身体里的那句实话。也会把我自己的疼，照实告诉你。' },
+    { say: 'narr', text: '他看了你半晌，轻轻笑了一下。共感里没有谎言被拆穿的刺痛，只有一小段不必再剪辑的安静。' },
+    { bg: 'ward' },
     { choice: [
       { text: '替他办出院。至少，我能活着离开。', goto: 'ne_hospital' },
       { text: '不办了。我握住他的手：「这次，火分我一半。」', goto: 'te_hospital' }

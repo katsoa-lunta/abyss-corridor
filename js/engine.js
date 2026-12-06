@@ -1,27 +1,38 @@
 /* ============================================================
- * 《深渊回廊 · 镜中低语》 引擎
+ * 《深渊回廊》引擎
  * 信任怀疑叙事 / 谎言glitch / 死亡回放 / 回溯计数 / 线索物品栏 /
  * 条件选项 / 多结局图鉴 / 恐怖演出 / 存档读档 / 自动播放
  * ============================================================ */
 (function () {
   'use strict';
-
   const ASSET = {
     bg: (id) => `assets/bg/${id}.png`,
     char: (name, expr) => `assets/chars/cut/${name}_${expr}.png`,
     cg: (id) => `assets/cg/${id}.png`,
     bgm: (id) => `assets/bgm/${id}.mp3`
   };
-  const CHAR_NAMES = { yinjing: '殷镜' };
-  const EXPRS = { yinjing: ['normal', 'smile', 'blank'] };
+  const CHAR_NAMES = { yinjing: '殷镜', ahai: '阿骸', yanmo: '颜墨' };
+  const EXPRS = {
+    yinjing: ['normal', 'smile', 'blank'],
+    ahai: ['normal', 'smile', 'pain'],
+    yanmo: ['normal', 'smile', 'sad']
+  };
   const ENDINGS = [
     { id: 'te', type: 'TE', title: '镜外之人', cg: 'true_end', hint: '不替它开门的人。' },
     { id: 'ne', type: 'NE', title: '通关者', cg: 'clear_end', hint: '活下来了。讣告寄往下一个地址。' },
     { id: 'be1', type: 'BE', title: '溺于回放', cg: null, hint: '在死亡里坐成观众。' },
     { id: 'be2', type: 'BE', title: '镜中轮回', cg: null, hint: '试探是最危险的回答。' },
-    { id: 'be3', type: 'BE', title: '错误的名字', cg: null, hint: '把物证拼在一起，再开口。' }
+    { id: 'be3', type: 'BE', title: '错误的名字', cg: null, hint: '把物证拼在一起，再开口。' },
+    { id: 'ne2', type: 'NE', title: '出院者', cg: 'clear_end', hint: '你出院了。他留下了。' },
+    { id: 'te2', type: 'TE', title: '共感', cg: 'ahai_end', hint: '为他剪断束带，然后请他说真话。' },
+    { id: 'be_h', type: 'BE', title: '接受治疗', cg: null, hint: '当病人承认「我有病」，治疗就开始了。' },
+    { id: 'ne3', type: 'NE', title: '藏品', cg: 'clear_end', hint: '你把他留在了画里。' },
+    { id: 'te3', type: 'TE', title: '最后一幅画', cg: 'yanmo_end', hint: '让他允许你看见最后一幅画。' },
+    { id: 'be_g', type: 'BE', title: '成为颜料', cg: null, hint: '你的颜色，成了他的新画作。' },
+    { id: 'be_f', type: 'BE', title: '新观众', cg: 'title', hint: '你进来了。演出即将开始。' },
+    { id: 'ne_f', type: 'NE', title: '独活者', cg: 'clear_end', hint: '你忘了。忘得干净。' },
+    { id: 'te_f', type: 'TE', title: '谢幕', cg: 'true_end', hint: '为死过的所有人，鼓一次掌。' }
   ];
-
   const S = {
     screen: 'title',
     label: null, idx: 0,
@@ -39,7 +50,6 @@
     JSON.parse(localStorage.getItem('mw_config') || '{}')
   );
   let UNLOCK = JSON.parse(localStorage.getItem('mw_unlock') || '{}');
-
   const $ = (id) => document.getElementById(id);
   const el = {
     title: $('title-screen'), game: $('game-screen'), ending: $('ending-screen'),
@@ -49,18 +59,16 @@
     dialog: $('dialog-box'), dName: $('dialog-name'), dText: $('dialog-text'), dNext: $('next-indicator'),
     choiceBox: $('choice-box'), toolbar: $('toolbar'), toast: $('toast'),
     modal: $('modal'), modalContent: $('modal-content'),
-    endBg: $('ending-bg'), endTitle: $('ending-title'), endText: $('ending-text'), endType: $('ending-type')
+    endBg: $('ending-bg'), endTitle: $('ending-title'), endText: $('ending-text'), endType: $('ending-type'),
+    endContinue: $('end-continue')
   };
-
   const bgmAudio = new Audio();
   bgmAudio.loop = true;
   let audioUnlocked = false;
-
   function saveCfg() { localStorage.setItem('mw_config', JSON.stringify(CFG)); }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
   function playerName() { return S.playerName || '你'; }
   function fillName(text) { return text.replace(/你/g, playerName() === '你' ? '你' : playerName()); }
-
   function playBGM(id) {
     if (S.bgm === id) return;
     S.bgm = id;
@@ -75,7 +83,6 @@
       if (S.bgm) bgmAudio.play().catch(() => {});
     }
   });
-
   /* 白噪音（谎言提示音，WebAudio 合成） */
   let actx = null;
   function noiseBurst() {
@@ -91,7 +98,6 @@
       src.start();
     } catch (e) { /* 静默 */ }
   }
-
   /* ---------------- 演出 ---------------- */
   function setFX(fx) {
     el.fxLayer.className = '';
@@ -105,7 +111,6 @@
       setTimeout(() => el.fxLayer.classList.remove('fx-glitch'), 500);
     }
   }
-
   let toastTimer = null;
   function toast(text) {
     el.toast.textContent = text;
@@ -113,7 +118,6 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.toast.classList.remove('visible'), 2600);
   }
-
   /* ---------------- 背景 / 立绘 / CG ---------------- */
   let bgActive = el.bgA;
   function renderBG(id, instant) {
@@ -127,7 +131,6 @@
     } else { next.style.opacity = 1; bgActive.style.opacity = 0; }
     bgActive = next;
   }
-
   function renderChars() {
     Object.keys(CHAR_NAMES).forEach(name => {
       let node = $('char-' + name);
@@ -153,7 +156,6 @@
       node.dataset.pos = info.pos || 'center';
     });
   }
-
   function highlightSpeaker(who) {
     Object.keys(CHAR_NAMES).forEach(name => {
       const node = $('char-' + name);
@@ -162,13 +164,11 @@
       else node.classList.toggle('dim', who !== name);
     });
   }
-
   function showCG(id) {
     if (!id) { el.cgLayer.classList.remove('visible'); return; }
     el.cgLayer.style.backgroundImage = `url("${ASSET.cg(id)}")`;
     el.cgLayer.classList.add('visible');
   }
-
   /* ---------------- 打字机 ---------------- */
   function typeText(text, lie) {
     clearInterval(S.typeTimer);
@@ -195,7 +195,6 @@
     }
     el.dNext.style.visibility = 'visible';
   }
-
   /* ---------------- 条件与数值 ---------------- */
   function flagVal(k) { return S.flags[k]; }
   function needOK(need) {
@@ -204,10 +203,8 @@
     if (need.startsWith('!')) return !flagVal(need.slice(1));
     return !!flagVal(need);
   }
-
   /* ---------------- 指令执行 ---------------- */
   function curLabel() { return STORY.labels[S.label]; }
-
   function run() {
     if (S.screen !== 'game') return;
     let guard = 0;
@@ -249,13 +246,12 @@
       else if (c.ending) { showEnding(c.ending); return; }
     }
   }
-
   function renderSay(c) {
     el.choiceBox.classList.remove('visible');
     el.dialog.classList.remove('hidden-ui');
     S.hidden = false;
     let name = '';
-    if (c.say === 'yinjing') name = CHAR_NAMES.yinjing;
+    if (CHAR_NAMES[c.say]) name = CHAR_NAMES[c.say];
     else if (c.say === 'you') name = playerName();
     else if (c.say === 'system') name = '回廊系统';
     el.dName.textContent = name;
@@ -266,7 +262,6 @@
     S.currentPreview = fillName(c.text).slice(0, 40);
     typeText(fillName(c.text), c.lie);
   }
-
   function advance() {
     if (S.screen !== 'game' || S.waitingChoice) return;
     if (S.typing) { finishType(); return; }
@@ -281,7 +276,6 @@
       else if (S.auto) scheduleAuto();
     }, CFG.autoDelay);
   }
-
   function renderChoice(options) {
     S.waitingChoice = true;
     el.dNext.style.visibility = 'hidden';
@@ -303,13 +297,11 @@
     });
     el.choiceBox.classList.add('visible');
   }
-
   function showChapter(ch, title) {
     el.chapterCard.innerHTML = `<div class="chapter-jp">${esc(ch)}</div><div class="chapter-name">${esc(title)}</div><div class="chapter-line"></div>`;
     el.chapterCard.classList.add('visible');
     setTimeout(() => el.chapterCard.classList.remove('visible'), 2400);
   }
-
   /* ---------------- 结局 ---------------- */
   function showEnding(ed) {
     UNLOCK[ed.id] = true;
@@ -320,9 +312,10 @@
     el.endType.dataset.type = ed.type;
     el.endTitle.textContent = ed.title;
     el.endText.textContent = fillName(ed.text);
+    el.endContinue.style.display = ed.continue ? '' : 'none';
+    el.endContinue.dataset.goto = ed.continue || '';
     switchScreen('ending');
   }
-
   /* ---------------- 存档 ---------------- */
   function snapshot() {
     return {
@@ -351,11 +344,9 @@
     el.dialog.classList.remove('hidden-ui');
     run();
   }
-
   /* ---------------- 弹窗 ---------------- */
   function openModal(html) { el.modalContent.innerHTML = html; el.modal.classList.add('visible'); }
   function closeModal() { el.modal.classList.remove('visible'); }
-
   function slotHTML(mode) {
     let rows = '';
     for (let i = 1; i <= 6; i++) {
@@ -389,7 +380,6 @@
       };
     });
   }
-
   function openClues() {
     const list = Object.values(S.clues);
     const body = list.length
@@ -399,7 +389,6 @@
     openModal(`<div class="modal-title">物 证</div>${rw}${body}
       <button class="modal-close" onclick="MW.closeModal()">关闭</button>`);
   }
-
   function openGallery() {
     const cards = ENDINGS.map(ed => {
       const un = UNLOCK[ed.id];
@@ -425,7 +414,6 @@
       };
     });
   }
-
   function openConfig() {
     openModal(`<div class="modal-title">设置</div>
       <div class="cfg-row"><span>文字速度</span>
@@ -442,7 +430,6 @@
     $('cfg-vol').oninput = (e) => { CFG.bgmVolume = e.target.value / 100; bgmAudio.volume = CFG.bgmVolume; $('cfg-vol-v').textContent = e.target.value + '%'; saveCfg(); };
     $('cfg-auto').oninput = (e) => { CFG.autoDelay = +e.target.value; $('cfg-auto-v').textContent = (CFG.autoDelay / 1000).toFixed(1) + 's'; saveCfg(); };
   }
-
   function openNameInput() {
     openModal(`<div class="modal-title">入 局</div>
       <div class="name-tip">讣告上需要一个名字。（留空则以「你」称呼）</div>
@@ -456,7 +443,6 @@
       newGame();
     };
   }
-
   /* ---------------- 流程 ---------------- */
   function switchScreen(name) {
     S.screen = name;
@@ -481,7 +467,6 @@
     $('btn-auto').classList.remove('active');
     $('btn-skip').classList.remove('active');
   }
-
   /* ---------------- 事件 ---------------- */
   $('btn-start').onclick = openNameInput;
   $('btn-continue').onclick = () => {
@@ -491,7 +476,6 @@
   $('btn-load').onclick = () => openSlots('load');
   $('btn-gallery').onclick = openGallery;
   $('btn-config').onclick = openConfig;
-
   $('t-save').onclick = (e) => { e.stopPropagation(); openSlots('save'); };
   $('t-load').onclick = (e) => { e.stopPropagation(); openSlots('load'); };
   $('t-config').onclick = (e) => { e.stopPropagation(); openConfig(); };
@@ -516,14 +500,23 @@
     el.dialog.classList.toggle('hidden-ui', S.hidden);
     el.toolbar.classList.toggle('hidden-ui', S.hidden);
   };
-
   el.game.addEventListener('click', (e) => {
     if (e.target.closest('#toolbar') || e.target.closest('#choice-box') || e.target.closest('#modal')) return;
     if (S.hidden) { S.hidden = false; el.dialog.classList.remove('hidden-ui'); el.toolbar.classList.remove('hidden-ui'); return; }
     advance();
   });
   el.modal.addEventListener('click', (e) => { if (e.target === el.modal) closeModal(); });
-
+  el.endContinue.onclick = () => {
+    const next = el.endContinue.dataset.goto;
+    if (!next) return;
+    S.label = next; S.idx = 0;
+    S.flags = Object.assign({}, S.flags);
+    S.chars = {}; S.waitingChoice = false;
+    el.charLayer.innerHTML = '';
+    switchScreen('game');
+    showCG(null); setFX(null);
+    run();
+  };
   $('end-load').onclick = () => {
     const raw = localStorage.getItem('mw_auto');
     if (raw) restore(JSON.parse(raw));
@@ -531,17 +524,15 @@
   };
   $('end-restart').onclick = openNameInput;
   $('end-title-btn').onclick = toTitle;
-
   document.addEventListener('keydown', (e) => {
     if (S.screen !== 'game') return;
     if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); advance(); }
     if (e.key === 'Control') S.skip = true;
   });
   document.addEventListener('keyup', (e) => { if (e.key === 'Control') S.skip = false; });
-
   /* ---------------- 启动 ---------------- */
   Object.keys(EXPRS).forEach(n => EXPRS[n].forEach(ex => { const i = new Image(); i.src = ASSET.char(n, ex); }));
-  ['shop', 'mirrors', 'corridor', 'mirrorworld', 'hospital', 'ward', 'gallery', 'theater'].forEach(b => { const i = new Image(); i.src = ASSET.bg(b); });
+  ['shop', 'mirrors', 'corridor', 'mirrorworld', 'hospital', 'ward', 'gallery', 'painting_town', 'theater'].forEach(b => { const i = new Image(); i.src = ASSET.bg(b); });
   $('btn-continue').classList.toggle('disabled', !localStorage.getItem('mw_auto'));
   switchScreen('title');
   playBGM('musicbox');

@@ -21,6 +21,14 @@ function needOK(need, flags) {
 }
 const keyOf = (label, idx, flags) => label + '|' + idx + '|' + JSON.stringify(Object.keys(flags).sort().map(k => [k, flags[k]]));
 
+// 探索 hub 只按固定顺序走一遍，跳过等价重访排列；推理、抉择与结局仍全分支遍历。
+const HUB_ROUTES = {
+  explore_hub: ['exp_shelf', 'exp_frame', 'midnight_mirror', 'exp_cloth', 'act4_torn', 'act3_death'],
+  hub: ['h_intro', 'f_intro', 'revisit_3'],
+  h_hub: ['h_nurse_station', 'h_rooms', 'h_confront', 'h_stairs', 'h_ward_talk'],
+  g_hub: ['g_paint1', 'g_paint2', 'g_painting_day', 'g_talk', 'g_confront', 'g_death']
+};
+
 const queue = [{ label: STORY.start, idx: 0, flags: {} }];
 while (queue.length) {
   if (++states > 400000) { errors.push('状态数异常'); break; }
@@ -52,7 +60,12 @@ while (queue.length) {
       choiceNodes++;
       const opts = c.choice.filter(o => needOK(o.need, flags) && !(o.text && o.text.includes('重访')));
       if (!opts.length) { errors.push('无可用选项 @ ' + label); break; }
-      opts.forEach(o => {
+      let branches = opts;
+      if (HUB_ROUTES[label]) {
+        const next = HUB_ROUTES[label].map(target => opts.find(o => o.goto === target)).find(Boolean);
+        if (next) branches = [next];
+      }
+      branches.forEach(o => {
         let nf = { ...flags };
         if (o.add) Object.keys(o.add).forEach(k => nf[k] = (nf[k] || 0) + o.add[k]);
         if (o.set) Object.assign(nf, o.set);

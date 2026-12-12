@@ -58,7 +58,7 @@ tools/walkthrough.js  全 TE 速通走查
 
 ## 验证
 
-`node tools/validate.js`：303501 个剧情状态遍历，14 结局全部可达、无死链、25 个素材引用完整。
+`node tools/validate.js`：遍历 2070 个剧情状态（含等价剪枝）、1181 个选择点，14 结局全部可达、无死链、26 个素材引用完整。
 `node tools/walkthrough.js`：全 TE 路线（镜外之人→共感→最后一幅画→谢幕）自动走查通过。
 
 ## 版权说明
